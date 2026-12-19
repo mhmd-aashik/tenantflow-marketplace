@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { TenantsModule } from './tenants/tenants.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ProductsModule } from './products/products.module.js';
+import { MarketplaceModule } from './marketplace/marketplace.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ProductsModule } from './products/products.module.js';
     TenantsModule,
     AuthModule,
     ProductsModule,
+    MarketplaceModule,
   ],
   controllers: [AppController],
   providers: [AppService],
