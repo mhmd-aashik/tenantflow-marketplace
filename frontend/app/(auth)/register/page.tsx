@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+import { RegisterForm } from "@/components/auth/register-form";
+
+export const metadata: Metadata = {
+  title: "Register | TenantFlow",
+  description: "Create your merchant account",
+};
+
 export default function RegisterPage() {
-  return <h1 className="text-2xl font-bold">Register</h1>;
+  return <RegisterForm />;
 }
