@@ -25,3 +25,7 @@ export interface AuthResponse {
 export interface Session {
   accessToken: string;
 }
+
+export interface AuthSessionResponse {
+  user: User;
+}
