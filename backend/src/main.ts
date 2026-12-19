@@ -1,9 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
-import { AppModule } from './app.module.js';
 
-async function bootstrap() {
+import { AppModule } from './app.module.js';
+import { setupSwagger } from './config/swagger.config.js';
+
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
 
@@ -16,6 +18,10 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
+  if (config.get<string>('NODE_ENV') !== 'production') {
+    setupSwagger(app);
+  }
 
   app.enableShutdownHooks();
 
