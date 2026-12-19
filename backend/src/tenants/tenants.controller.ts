@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  UseGuards,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -18,7 +19,13 @@ import {
   ApiNotFoundResponse,
   ApiInternalServerErrorResponse,
   ApiParam,
+  ApiBearerAuth,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 
 import { TenantsService } from './tenants.service.js';
 import { CreateTenantDto } from './dto/create-tenant.dto.js';
@@ -33,20 +40,25 @@ export class TenantsController {
   constructor(private readonly tenantsService: TenantsService) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
+  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new shop' })
-  @ApiCreatedResponse({
-    description: 'Tenant created successfully',
-    type: TenantResponseDto,
-  })
+  @ApiCreatedResponse({ type: TenantResponseDto })
   @ApiBadRequestResponse({
     description: 'Invalid request payload',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
   })
   @ApiConflictResponse({
     description: 'Tenant slug already exists',
   })
-  create(@Body() dto: CreateTenantDto): Promise<TenantResponseDto> {
-    return this.tenantsService.create(dto);
+  create(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreateTenantDto,
+  ): Promise<TenantResponseDto> {
+    return this.tenantsService.create(user.sub, dto);
   }
 
   @Get()
