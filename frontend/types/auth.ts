@@ -21,3 +21,7 @@ export interface AuthResponse {
   expiresIn: number;
   user: User;
 }
+
+export interface Session {
+  accessToken: string;
+}
