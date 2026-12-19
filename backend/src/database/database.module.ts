@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { DATABASE, DATABASE_POOL } from './database.constants.js';
+import * as schema from './schema/index.js';
 
 @Global()
 @Module({
@@ -30,7 +31,10 @@ import { DATABASE, DATABASE_POOL } from './database.constants.js';
     {
       provide: DATABASE,
       inject: [DATABASE_POOL],
-      useFactory: (pool: Pool) => drizzle(pool),
+      useFactory: (pool: Pool) =>
+        drizzle(pool, {
+          schema,
+        }),
     },
   ],
   exports: [DATABASE],
