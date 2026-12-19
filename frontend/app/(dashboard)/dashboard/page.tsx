@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth/require-session";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreateShopForm } from "@/components/dashboard/create-shop-form";
 
 async function DashboardOverview() {
   const { tenants } = await requireSession();
@@ -17,7 +18,7 @@ async function DashboardOverview() {
   return (
     <section className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Dashboard</h1>
+        <CreateShopForm />
 
         <p className="text-muted-foreground">Manage your marketplace shops.</p>
       </div>

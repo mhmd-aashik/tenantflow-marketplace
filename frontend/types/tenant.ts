@@ -20,3 +20,8 @@ export interface TenantContext {
   userId: string;
   role: TenantRole;
 }
+
+export interface CreateTenantInput {
+  name: string;
+  slug: string;
+}
