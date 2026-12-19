@@ -1,3 +1,5 @@
+import "server-only";
+
 const apiUrl = process.env.API_URL;
 
 if (!apiUrl) {
