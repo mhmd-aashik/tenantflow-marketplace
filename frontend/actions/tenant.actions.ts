@@ -7,6 +7,7 @@ import { createTenant } from "@/lib/api/tenants";
 import { ApiError } from "@/lib/api/api-error";
 
 import type { CreateTenantInput } from "@/types/tenant";
+import { setActiveTenantId } from "@/lib/auth/tenant-session";
 
 export async function createTenantAction(input: CreateTenantInput) {
   const { accessToken } = await requireSession();
@@ -29,4 +30,25 @@ export async function createTenantAction(input: CreateTenantInput) {
           : "Unable to create shop",
     };
   }
+}
+
+export async function switchTenantAction(tenantId: string) {
+  const { tenants } = await requireSession();
+
+  const tenant = tenants.find((item) => item.id === tenantId);
+
+  if (!tenant) {
+    return {
+      success: false as const,
+      message: "Access denied",
+    };
+  }
+
+  await setActiveTenantId(tenant.id);
+
+  revalidatePath("/dashboard", "layout");
+
+  return {
+    success: true as const,
+  };
 }

@@ -11,6 +11,8 @@ import {
 
 import { requireSession } from "@/lib/auth/require-session";
 import { LogoutButton } from "../auth/logout-button";
+import { resolveTenant } from "@/lib/auth/require-tenant";
+import { TenantSwitcher } from "./tenant-switcher";
 
 const navigation = [
   {
@@ -32,6 +34,7 @@ const navigation = [
 
 export async function DashboardShell({ children }: { children: ReactNode }) {
   const { tenants } = await requireSession();
+  const activeTenant = await resolveTenant();
 
   return (
     <div className="flex min-h-screen">
@@ -49,6 +52,13 @@ export async function DashboardShell({ children }: { children: ReactNode }) {
           <p className="text-xs text-muted-foreground">Shop memberships</p>
 
           <p className="mt-1 text-lg font-semibold">{tenants.length} shops</p>
+        </div>
+
+        <div className="border-b p-4">
+          <TenantSwitcher
+            tenants={tenants}
+            activeTenantId={activeTenant?.tenant.id ?? ""}
+          />
         </div>
 
         <nav className="flex-1 space-y-1 p-3">
@@ -74,7 +84,7 @@ export async function DashboardShell({ children }: { children: ReactNode }) {
           </Link>
 
           <LogoutButton />
-        </div>  
+        </div>
       </aside>
 
       <main className="min-w-0 flex-1 p-6">{children}</main>
