@@ -21,6 +21,8 @@ import {
   ApiParam,
   ApiBearerAuth,
   ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiHeader,
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -30,6 +32,15 @@ import type { JwtPayload } from '../auth/types/jwt-payload.type.js';
 import { TenantsService } from './tenants.service.js';
 import { CreateTenantDto } from './dto/create-tenant.dto.js';
 import { TenantResponseDto } from './dto/tenant-response.dto.js';
+import {
+  MyTenantResponseDto,
+  TenantContextResponseDto,
+} from './dto/tenant-context-response.dto.js';
+import { CurrentTenant } from './decorators/current-tenant.decorator.js';
+import { TenantGuard } from './guards/tenant.guard.js';
+import type { TenantContext } from './types/tenant-context.type.js';
+import { TenantRoles } from './decorators/tenant-roles.decorator.js';
+import { TenantRolesGuard } from './guards/tenant-roles.guard.js';
 
 @ApiTags('Tenants')
 @ApiInternalServerErrorResponse({
@@ -89,5 +100,83 @@ export class TenantsController {
   })
   findOne(@Param('slug') slug: string): Promise<TenantResponseDto> {
     return this.tenantsService.findBySlug(slug);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Retrieve my tenant memberships',
+  })
+  @ApiOkResponse({
+    type: MyTenantResponseDto,
+    isArray: true,
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+  })
+  findMyTenants(
+    @CurrentUser() user: JwtPayload,
+  ): Promise<MyTenantResponseDto[]> {
+    return this.tenantsService.findMyTenants(user.sub);
+  }
+
+  @Get('current')
+  @UseGuards(JwtAuthGuard, TenantGuard)
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiHeader({
+    name: 'x-tenant-id',
+    required: true,
+  })
+  @ApiOperation({
+    summary: 'Retrieve verified tenant context',
+  })
+  @ApiOkResponse({
+    type: TenantContextResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid tenant identifier',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+  })
+  @ApiForbiddenResponse({
+    description: 'Tenant access denied',
+  })
+  getCurrentTenant(
+    @CurrentTenant() tenant: TenantContext,
+  ): TenantContextResponseDto {
+    return tenant;
+  }
+
+  // Diagnostic endpoint to verify tenant-specific RBAC.
+  @Get('owner-check')
+  @UseGuards(JwtAuthGuard, TenantGuard, TenantRolesGuard)
+  @TenantRoles('OWNER')
+  @HttpCode(HttpStatus.OK)
+  @ApiBearerAuth()
+  @ApiHeader({
+    name: 'x-tenant-id',
+    required: true,
+  })
+  @ApiOperation({
+    summary: 'Verify tenant owner permissions',
+  })
+  @ApiOkResponse({
+    type: TenantContextResponseDto,
+  })
+  @ApiBadRequestResponse({
+    description: 'Invalid tenant identifier',
+  })
+  @ApiUnauthorizedResponse({
+    description: 'Authentication required',
+  })
+  @ApiForbiddenResponse({
+    description: 'Owner permissions required',
+  })
+  checkOwner(@CurrentTenant() tenant: TenantContext): TenantContextResponseDto {
+    return tenant;
   }
 }
